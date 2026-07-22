@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interlocked Control UI &amp; Diagnostics Dashboard — John Lin</title>
+<style>
+  :root {
+    --color-bg: #ffffff;
+    --color-bg-alt: #f5f5f4;
+    --color-text: #1c1c1a;
+    --color-text-muted: #57564f;
+    --color-border: #ddd9d0;
+    --color-accent: #8a3324;
+    --color-accent-text: #ffffff;
+    --color-focus: #1a5fb4;
+    --color-callout-bg: #f6efe9;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2.5rem;
+    --space-6: 4rem;
+    --radius: 6px;
+    --content-width: 680px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #17171a;
+      --color-bg-alt: #201f22;
+      --color-text: #eeeee9;
+      --color-text-muted: #a6a49b;
+      --color-border: #38373a;
+      --color-accent: #e08a6f;
+      --color-accent-text: #17171a;
+      --color-focus: #7cb0e8;
+      --color-callout-bg: #2a2420;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    padding: var(--space-2) var(--space-3);
+    z-index: 100;
+    border-radius: var(--radius);
+  }
+  .skip-link:focus { left: var(--space-3); top: var(--space-3); }
+
+  a { color: var(--color-accent); }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .wrap {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-3);
+  }
+
+  nav.back-link {
+    margin-bottom: var(--space-5);
+    font-size: 0.9rem;
+  }
+  nav.back-link a { text-decoration: none; }
+  nav.back-link a:hover { text-decoration: underline; }
+
+  header.case-header h1 {
+    font-size: 1.5rem;
+    margin: 0 0 var(--space-2) 0;
+  }
+  .meta-line {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    font-family: var(--font-mono);
+    margin: 0 0 var(--space-5) 0;
+  }
+
+  article h2 {
+    font-size: 1.05rem;
+    margin: var(--space-5) 0 var(--space-2) 0;
+  }
+  article p { margin: 0 0 var(--space-3) 0; }
+
+  blockquote.callout {
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-callout-bg);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 1.05rem;
+  }
+  blockquote.callout p { margin: 0; }
+
+  .confidentiality-note {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    font-style: italic;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+    margin: var(--space-5) 0;
+  }
+
+  footer.page-footer {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    font-size: 0.85rem;
+  }
+  footer.page-footer a { text-decoration: none; }
+  footer.page-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="wrap">
+  <nav class="back-link"><a href="index.html">&larr; Back to all work</a></nav>
+
+  <header class="case-header">
+    <h1>Interlocked Control UI &amp; Diagnostics Dashboard</h1>
+    <p class="meta-line">Multibeam Corporation · WPF · C# · Grafana · PostgreSQL / MongoDB</p>
+  </header>
+
+  <main id="main">
+    <article>
+      <h2>The problem</h2>
+      <p>Once machine telemetry was flowing into a database, a new gap opened up: none of the hardware or mechanical engineers who needed to run the machine — playtesting, executing bakes, proving out new hardware — knew how to write a Postgres or MongoDB query. The raw data existed, but nobody who needed it day-to-day could get to it, and there was no safe, guided way for them to actually operate the machine themselves.</p>
+      <p>I built a WPF control UI that let engineers run the machine directly, and used Grafana to turn the underlying data into dashboards they could read at a glance — dashboards I also pulled into presentations for board-level updates on what the machine was actually doing.</p>
+
+      <h2>The constraint</h2>
+      <p>The real risk wasn't the UI being hard to use — it was the UI being too easy to misuse. A wrong command sequence could destroy the electron-beam tip, a component worth tens of thousands of dollars, and the machine's core process involved a roughly 40-step ramping sequence (building pressure and vacuum toward extremes like 10⁶ psi and 10⁻⁶ vacuum) where each step had to complete before the next could safely begin. I hadn't fully anticipated that risk going in — I'd been assigned the UI in pieces by the mechanical engineers, without a full picture of the sequencing risk, and the first version didn't have adequate safeguards against it.</p>
+
+      <blockquote class="callout">
+        <p>If I didn't think through the command sequencing exactly, the UI could destroy tens of thousands of dollars of hardware — not because the interface was hard to use, but because it was too easy to misuse.</p>
+      </blockquote>
+
+      <h2>The decision</h2>
+      <p>A manual checklist already existed alongside the UI, and I could have simply trusted engineers to follow it. I chose not to rely on that — I hardcoded interlocks directly into the UI that enforced the correct order of the ramping sequence, added explicit confirmation prompts ("are you sure you want to do this?") before any override, and commented the code to explain why each interlock existed. A paper checklist doesn't stop someone from skipping a step under time pressure; a hardcoded interlock does.</p>
+
+      <h2>What happened</h2>
+      <p>After the interlocks shipped, the machine never had another disastrous crash. The system also included a safe ramp-down path if a step couldn't proceed, rather than leaving the machine in an unstable state. On the reporting side, dashboards that engineers used to spend two to three hours a day manually assembling for standups came down to about 30 minutes. The second product shipped within a year.</p>
+      <p>What I'd do differently: I was handed this project in fragmented, task-by-task assignments from the mechanical engineers rather than a full picture of what they were collectively trying to accomplish, which is a real reason the safeguards weren't built in from day one. If I did it again, I'd push to align on the whole workflow with the mechanical team upfront, before writing any of the control logic.</p>
+    </article>
+
+    <p class="confidentiality-note">Some architectural and hardware details here are described at a level appropriate for a public portfolio. The underlying employer and technology are named because they're not themselves confidential; specific proprietary process parameters are omitted.</p>
+  </main>
+
+  <footer class="page-footer">
+    <a href="index.html">&larr; Back to all work</a>
+  </footer>
+</div>
+</body>
+</html>
